@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Spread — Potluck Planning</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary:        #2E5C8A;
+      --primary-light:  #EBF2FA;
+      --primary-dark:   #1E3D5C;
+      --accent:         #4A8FD4;
+      --text:           #1A1A1A;
+      --muted:          #666666;
+      --border:         #E0E8F0;
+      --bg:             #F8FAFB;
+      --white:          #FFFFFF;
+      --success:        #22C55E;
+      --success-light:  #DCFCE7;
+      --warning:        #F59E0B;
+      --radius-sm:  8px;
+      --radius:    12px;
+      --radius-lg: 16px;
+      --radius-xl: 24px;
+      --shadow:    0 2px 12px rgba(46,92,138,.10);
+      --shadow-lg: 0 8px 32px rgba(46,92,138,.15);
+    }
+
+    html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+
+    #app { max-width: 480px; margin: 0 auto; min-height: 100vh; background: var(--white); }
+
+    /* ---- SCREENS ---- */
+    .screen { display: none; padding: 24px 20px; min-height: 100vh; animation: fadeIn .2s ease; }
+    .screen.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+    /* ---- BUTTONS ---- */
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 14px 24px; border-radius: var(--radius-xl); font-size: 15px; font-weight: 600; cursor: pointer; border: none; transition: all .15s ease; width: 100%; font-family: inherit; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: var(--shadow); }
+    .btn-primary:active { transform: none; }
+    .btn-outline { background: transparent; color: var(--primary); border: 2px solid var(--primary); }
+    .btn-outline:hover { background: var(--primary-light); }
+    .btn-ghost { background: transparent; color: var(--muted); font-weight: 400; }
+    .btn-sm { padding: 10px 18px; font-size: 14px; border-radius: var(--radius); }
+
+    /* ---- INPUTS ---- */
+    .input-group { margin-bottom: 16px; }
+    label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
+    input[type="text"], input[type="date"] { width: 100%; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-size: 15px; color: var(--text); background: var(--white); transition: border-color .15s; font-family: inherit; outline: none; }
+    input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(46,92,138,.10); }
+
+    /* ---- HEADER ---- */
+    .app-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+    .back-btn { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--primary-light); border: none; cursor: pointer; color: var(--primary); font-size: 18px; transition: background .15s; }
+    .back-btn:hover { background: var(--border); }
+
+    /* ---- HOME ---- */
+    .home-hero { text-align: center; padding: 52px 0 36px; }
+    .home-logo { font-size: 48px; font-weight: 800; color: var(--primary); letter-spacing: -2px; margin-bottom: 10px; }
+    .home-tagline { color: var(--muted); font-size: 16px; font-style: italic; line-height: 1.5; max-width: 280px; margin: 0 auto 40px; }
+    .home-actions { display: flex; flex-direction: column; gap: 12px; }
+    .home-footer { text-align: center; margin-top: 40px; color: #CCC; font-size: 13px; }
+
+    /* ---- SECTION LABEL ---- */
+    .section-label { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 10px; margin-top: 4px; }
+    .screen-title { font-size: 22px; font-weight: 800; color: var(--text); margin-bottom: 4px; }
+    .screen-subtitle { color: var(--muted); font-size: 14px; margin-bottom: 24px; }
+
+    /* ---- CATEGORY COUNTERS ---- */
+    .category-section { background: var(--bg); border-radius: var(--radius); padding: 4px 16px; margin-bottom: 24px; }
+    .category-row { display: flex; align-items: center; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--border); }
+    .category-row:last-child { border-bottom: none; }
+    .cat-emoji { font-size: 22px; width: 30px; text-align: center; flex-shrink: 0; }
+    .cat-name { flex: 1; font-size: 15px; font-weight: 500; }
+    .counter-wrap { display: flex; align-items: center; gap: 10px; }
+    .counter-btn { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--border); background: var(--white); font-size: 17px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--primary); transition: all .1s; line-height: 1; }
+    .counter-btn:hover { background: var(--primary-light); border-color: var(--primary); }
+    .counter-val { min-width: 22px; text-align: center; font-size: 16px; font-weight: 800; color: var(--text); }
+
+    /* ---- EVENT HEADER GRADIENT ---- */
+    .event-header { background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%); margin: -24px -20px 24px; padding: 28px 20px 24px; color: #fff; }
+    .event-name-large { font-size: 26px; font-weight: 800; margin-bottom: 4px; }
+    .event-meta-text { opacity: .85; font-size: 14px; }
+    .header-badge { background: rgba(255,255,255,.2); padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+
+    /* ---- SHARE BOX ---- */
+    .share-box { background: var(--primary-light); border: 1.5px dashed var(--primary); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+    .share-url { flex: 1; font-size: 13px; color: var(--primary); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .copy-btn { flex-shrink: 0; padding: 6px 14px; background: var(--primary); color: #fff; border: none; border-radius: var(--radius-sm); font-size: 13px; font-weight: 700; cursor: pointer; transition: background .15s; }
+    .copy-btn:hover { background: var(--primary-dark); }
+    .copy-btn.copied { background: var(--success); }
+
+    /* ---- STATS ---- */
+    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
+    .stat-card { background: var(--bg); border-radius: var(--radius-sm); padding: 12px; text-align: center; }
+    .stat-num { font-size: 24px; font-weight: 800; color: var(--primary); }
+    .stat-lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-top: 2px; }
+
+    /* ---- CATEGORY CARDS ---- */
+    .cat-card { border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; }
+    .cat-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .cat-card-title { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+    .badge-full { background: var(--success-light); color: #16a34a; }
+    .badge-partial { background: var(--primary-light); color: var(--primary); }
+    .badge-empty { background: #FEF9C3; color: #92400E; }
+
+    .progress-bar { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; margin-bottom: 12px; }
+    .progress-fill { height: 100%; border-radius: 3px; transition: width .5s ease; }
+    .progress-fill.full { background: var(--success); }
+    .progress-fill.partial { background: var(--primary); }
+    .progress-fill.empty { background: var(--warning); }
+
+    .dish-list { display: flex; flex-direction: column; gap: 7px; margin-bottom: 10px; }
+    .dish-item { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+    .dish-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); flex-shrink: 0; }
+    .dish-name { font-weight: 600; }
+    .dish-by { color: var(--muted); font-size: 13px; }
+    .need-more { font-size: 13px; color: var(--muted); font-style: italic; margin-bottom: 10px; }
+
+    /* ---- CLAIM BUTTON ---- */
+    .claim-btn { width: 100%; padding: 10px; background: var(--primary-light); color: var(--primary); border: 1.5px solid var(--primary); border-radius: var(--radius-sm); font-size: 14px; font-weight: 700; cursor: pointer; transition: all .15s; font-family: inherit; display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .claim-btn:hover { background: var(--primary); color: #fff; }
+    .claim-btn.full-cat { background: var(--success-light); color: #16a34a; border-color: var(--success); cursor: not-allowed; }
+
+    /* ---- MODAL ---- */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: none; align-items: flex-end; justify-content: center; z-index: 100; }
+    .modal-overlay.open { display: flex; animation: fadeIn .15s ease; }
+    .modal { background: var(--white); border-radius: var(--radius-lg) var(--radius-lg) 0 0; padding: 20px 20px 32px; width: 100%; max-width: 480px; animation: slideUp .25s ease; }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .modal-handle { width: 36px; height: 4px; background: var(--border); border-radius: 2px; margin: 0 auto 20px; }
+    .modal-title { font-size: 18px; font-weight: 800; margin-bottom: 16px; }
+    .modal-actions { display: flex; gap: 10px; margin-top: 16px; }
+    .modal-actions .btn { flex: 1; }
+
+    /* ---- TOAST ---- */
+    .toast { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%); background: var(--text); color: #fff; padding: 12px 20px; border-radius: var(--radius-xl); font-size: 14px; font-weight: 500; z-index: 200; opacity: 0; transition: opacity .2s; pointer-events: none; white-space: nowrap; }
+    .toast.show { opacity: 1; }
+
+    /* ---- BANNER ---- */
+    .banner { border-radius: var(--radius); padding: 12px 16px; margin-bottom: 20px; font-size: 14px; font-weight: 500; }
+    .banner-info { background: var(--primary-light); color: var(--primary); }
+    .banner-success { background: var(--success-light); color: #16a34a; }
+
+    /* ---- DIVIDER ---- */
+    .divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+    /* ---- EMPTY STATE ---- */
+    .empty-state { text-align: center; padding: 56px 24px; }
+    .empty-icon { font-size: 52px; margin-bottom: 14px; }
+    .empty-title { font-size: 18px; font-weight: 800; margin-bottom: 8px; }
+    .empty-text { color: var(--muted); font-size: 14px; margin-bottom: 24px; }
+
+    @media (max-width: 360px) {
+      .screen { padding: 20px 16px; }
+      .event-header { margin: -20px -16px 20px; padding: 24px 16px 20px; }
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ═══════════════ HOME ═══════════════ -->
+  <div id="screen-home" class="screen">
+    <div class="home-hero">
+      <div class="home-logo">spread</div>
+      <div class="home-tagline">The smarter way to organize what's coming to the table.</div>
+      <div class="home-actions">
+        <button class="btn btn-primary" onclick="nav('create')">🍽️ &nbsp;Host an Event</button>
+        <button class="btn btn-outline" onclick="nav('join')">🔗 &nbsp;Join with a Link</button>
+      </div>
+    </div>
+    <div class="home-footer">No accounts · No downloads · Just a link</div>
+  </div>
+
+  <!-- ═══════════════ CREATE ═══════════════ -->
+  <div id="screen-create" class="screen">
+    <div class="app-header">
+      <button class="back-btn" onclick="nav('home')">←</button>
+      <span style="font-weight:700;color:var(--muted);font-size:13px;letter-spacing:.04em">NEW EVENT</span>
+      <div style="width:36px"></div>
+    </div>
+    <div class="screen-title">Plan your gathering</div>
+    <div class="screen-subtitle">Set up in under a minute — no signup needed.</div>
+
+    <div class="input-group">
+      <label>Event Name</label>
+      <input type="text" id="in-name" placeholder="Summer BBQ, Holiday Dinner, Game Night…" maxlength="60" />
+    </div>
+    <div class="input-group">
+      <label>Date</label>
+      <input type="date" id="in-date" />
+    </div>
+    <div class="input-group">
+      <label>Your Name (Host)</label>
+      <input type="text" id="in-host" placeholder="e.g. Alex" maxlength="40" />
+    </div>
+
+    <div class="section-label" style="margin-top:8px">How many dishes do you need per category?</div>
+    <div class="category-section">
+      <div class="category-row">
+        <div class="cat-emoji">🥗</div>
+        <div class="cat-name">Appetizers</div>
+        <div class="counter-wrap">
+          <button class="counter-btn" onclick="delta('appetizers',-1)">−</button>
+          <div class="counter-val" id="cv-appetizers">2</div>
+          <button class="counter-btn" onclick="delta('appetizers', 1)">+</button>
+        </div>
+      </div>
+      <div class="category-row">
+        <div class="cat-emoji">🍲</div>
+        <div class="cat-name">Mains</div>
+        <div class="counter-wrap">
+          <button class="counter-btn" onclick="delta('mains',-1)">−</button>
+          <div class="counter-val" id="cv-mains">2</div>
+          <button class="counter-btn" onclick="delta('mains', 1)">+</button>
+        </div>
+      </div>
+      <div class="category-row">
+        <div class="cat-emoji">🥙</div>
+        <div class="cat-name">Sides</div>
+        <div class="counter-wrap">
+          <button class="counter-btn" onclick="delta('sides',-1)">−</button>
+          <div class="counter-val" id="cv-sides">3</div>
+          <button class="counter-btn" onclick="delta('sides', 1)">+</button>
+        </div>
+      </div>
+      <div class="category-row">
+        <div class="cat-emoji">🍰</div>
+        <div class="cat-name">Desserts</div>
+        <div class="counter-wrap">
+          <button class="counter-btn" onclick="delta('desserts',-1)">−</button>
+          <div class="counter-val" id="cv-desserts">2</div>
+          <button class="counter-btn" onclick="delta('desserts', 1)">+</button>
+        </div>
+      </div>
+      <div class="category-row">
+        <div class="cat-emoji">🥤</div>
+        <div class="cat-name">Drinks</div>
+        <div class="counter-wrap">
+          <button class="counter-btn" onclick="delta('drinks',-1)">−</button>
+          <div class="counter-val" id="cv-drinks">2</div>
+          <button class="counter-btn" onclick="delta('drinks', 1)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" onclick="createEvent()">Create Event &amp; Get Link →</button>
+  </div>
+
+  <!-- ═══════════════ JOIN ═══════════════ -->
+  <div id="screen-join" class="screen">
+    <div class="app-header">
+      <button class="back-btn" onclick="nav('home')">←</button>
+      <span style="font-weight:700;color:var(--muted);font-size:13px;letter-spacing:.04em">JOIN EVENT</span>
+      <div style="width:36px"></div>
+    </div>
+    <div class="screen-title">Enter your event link</div>
+    <div class="screen-subtitle">Paste the link your host shared with you.</div>
+    <div class="input-group">
+      <label>Event Link or Code</label>
+      <input type="text" id="in-join" placeholder="spread.app/e/abc123 or just abc123" oninput="tryAutoJoin(this.value)" />
+    </div>
+    <button class="btn btn-primary" onclick="joinFromInput()">Open Event →</button>
+    <div class="divider"></div>
+    <p style="color:var(--muted);font-size:13px;text-align:center">Or just tap the link your host sent you — it opens right here.</p>
+  </div>
+
+  <!-- ═══════════════ HOST DASHBOARD ═══════════════ -->
+  <div id="screen-host" class="screen"></div>
+
+  <!-- ═══════════════ GUEST VIEW ═══════════════ -->
+  <div id="screen-guest" class="screen"></div>
+
+</div>
+
+<!-- ═══════════════ CLAIM MODAL ═══════════════ -->
+<div id="modal" class="modal-overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-title">Bring a dish</div>
+    <div class="input-group">
+      <label>Your Name</label>
+      <input type="text" id="m-name" placeholder="e.g. Sarah" maxlength="40" />
+    </div>
+    <div class="input-group">
+      <label>What are you bringing?</label>
+      <input type="text" id="m-dish" placeholder="e.g. Pasta Salad" maxlength="60"
+             onkeydown="if(event.key==='Enter')submitClaim()" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline btn-sm" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary btn-sm" onclick="submitClaim()">Claim it! 🎉</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" class="toast"></div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────
+const KEY = 'spread_v1';
+const CATS = [
+  { id:'appetizers', label:'Appetizers', emoji:'🥗', singular:'Appetizer' },
+  { id:'mains',      label:'Mains',      emoji:'🍲', singular:'Main'       },
+  { id:'sides',      label:'Sides',      emoji:'🥙', singular:'Side'       },
+  { id:'desserts',   label:'Desserts',   emoji:'🍰', singular:'Dessert'    },
+  { id:'drinks',     label:'Drinks',     emoji:'🥤', singular:'Drink'      },
+];
+const counts = { appetizers:2, mains:2, sides:3, desserts:2, drinks:2 };
+
+let activeEventId  = null;
+let claimingCatId  = null;
+
+function db()          { try { return JSON.parse(localStorage.getItem(KEY)||'{}'); } catch { return {}; } }
+function save(d)       { localStorage.setItem(KEY, JSON.stringify(d)); }
+function getEvent(id)  { return db()[id] || null; }
+function genId()       { return Math.random().toString(36).slice(2,8); }
+
+// ── ROUTING ───────────────────────────────────────────
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function nav(hash) { window.location.hash = hash; }
+
+function route() {
+  const h = window.location.hash.slice(1) || 'home';
+  if (h === 'home' || h === '')   { showScreen('home'); return; }
+  if (h === 'create')             { showScreen('create'); return; }
+  if (h === 'join')               { showScreen('join'); return; }
+  const hm = h.match(/^host\/([a-z0-9]+)$/);
+  if (hm) { renderHost(hm[1]); return; }
+  const em = h.match(/^e\/([a-z0-9]+)$/);
+  if (em) { renderGuest(em[1]); return; }
+  if (/^[a-z0-9]{4,8}$/.test(h)) { renderGuest(h); return; }
+  showScreen('home');
+}
+
+window.addEventListener('hashchange', route);
+
+// Cross-tab live updates
+window.addEventListener('storage', e => {
+  if (e.key !== KEY || !activeEventId) return;
+  const h = window.location.hash.slice(1);
+  if (h.startsWith('host/')) renderHost(activeEventId);
+  else if (h.startsWith('e/'))   renderGuest(activeEventId);
+});
+
+// ── COUNTER ───────────────────────────────────────────
+function delta(cat, d) {
+  counts[cat] = Math.max(0, Math.min(20, counts[cat] + d));
+  document.getElementById('cv-' + cat).textContent = counts[cat];
+}
+
+// ── CREATE EVENT ──────────────────────────────────────
+function createEvent() {
+  const name = document.getElementById('in-name').value.trim();
+  const host = document.getElementById('in-host').value.trim();
+  const date = document.getElementById('in-date').value;
+  if (!name) { toast('Please enter an event name'); return; }
+  if (!host) { toast('Please enter your name'); return; }
+
+  const id = genId();
+  const event = { id, name, host, date: date||null, createdAt: new Date().toISOString(), categories: {} };
+  CATS.forEach(c => { event.categories[c.id] = { target: counts[c.id], items: [] }; });
+
+  const d = db(); d[id] = event; save(d);
+  nav('host/' + id);
+}
+
+// ── HOST VIEW ─────────────────────────────────────────
+function renderHost(id) {
+  const ev = getEvent(id);
+  if (!ev) { toast('Event not found'); nav('home'); return; }
+  activeEventId = id;
+
+  const guestUrl = `${location.origin}${location.pathname}#e/${id}`;
+  const dateStr  = fmtDate(ev.date);
+  const claimed  = CATS.reduce((s,c) => s + (ev.categories[c.id]?.items.length||0), 0);
+  const total    = CATS.reduce((s,c) => s + (ev.categories[c.id]?.target||0), 0);
+  const guests   = new Set(CATS.flatMap(c => (ev.categories[c.id]?.items||[]).map(i=>i.contributor))).size;
+
+  const cards = CATS.map(c => catCard(c, ev.categories[c.id]||{target:0,items:[]}, false)).join('');
+
+  document.getElementById('screen-host').innerHTML = `
+    <div class="event-header">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+        <button onclick="nav('home')" style="background:rgba(255,255,255,.2);border:none;color:#fff;padding:6px 14px;border-radius:20px;font-size:13px;font-weight:700;cursor:pointer">← Home</button>
+        <span class="header-badge">Host View</span>
+      </div>
+      <div class="event-name-large">${esc(ev.name)}</div>
+      <div class="event-meta-text">${dateStr ? '📅 '+dateStr+' · ' : ''}Hosted by ${esc(ev.host)}</div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-num">${claimed}</div><div class="stat-lbl">Claimed</div></div>
+      <div class="stat-card"><div class="stat-num">${total}</div><div class="stat-lbl">Needed</div></div>
+      <div class="stat-card"><div class="stat-num">${guests}</div><div class="stat-lbl">Guests</div></div>
+    </div>
+
+    <div class="section-label">Share with Guests</div>
+    <div class="share-box">
+      <div class="share-url">${guestUrl}</div>
+      <button class="copy-btn" id="copybtn" onclick="copyLink('${guestUrl}')">Copy</button>
+    </div>
+
+    <div class="section-label">Menu Progress</div>
+    ${cards}
+  `;
+  showScreen('host');
+}
+
+// ── GUEST VIEW ────────────────────────────────────────
+function renderGuest(id) {
+  const ev = getEvent(id);
+  if (!ev) {
+    document.getElementById('screen-guest').innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">🔍</div>
+        <div class="empty-title">Event not found</div>
+        <div class="empty-text">This link may have expired or is incorrect. Ask your host to resend it.</div>
+        <button class="btn btn-primary" style="max-width:200px;margin:0 auto" onclick="nav('home')">Go Home</button>
+      </div>`;
+    showScreen('guest');
+    return;
+  }
+  activeEventId = id;
+
+  const dateStr = fmtDate(ev.date);
+  const claimed  = CATS.reduce((s,c) => s + (ev.categories[c.id]?.items.length||0), 0);
+  const total    = CATS.reduce((s,c) => s + (ev.categories[c.id]?.target||0), 0);
+  const left     = total - claimed;
+
+  const cards = CATS
+    .filter(c => (ev.categories[c.id]?.target||0) > 0)
+    .map(c => catCard(c, ev.categories[c.id]||{target:0,items:[]}, true))
+    .join('');
+
+  const banner = left > 0
+    ? `<div class="banner banner-info"><strong>${left}</strong> dish${left!==1?'es':''} still needed — claim yours below! 🙌</div>`
+    : `<div class="banner banner-success">🎉 Everything's covered! This is going to be a great spread.</div>`;
+
+  document.getElementById('screen-guest').innerHTML = `
+    <div class="event-header">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+        <button onclick="nav('home')" style="background:rgba(255,255,255,.2);border:none;color:#fff;padding:6px 14px;border-radius:20px;font-size:13px;font-weight:700;cursor:pointer">← Home</button>
+        <span class="header-badge">Guest View</span>
+      </div>
+      <div style="opacity:.85;font-size:13px;margin-bottom:2px">You're invited to</div>
+      <div class="event-name-large">${esc(ev.name)}</div>
+      <div class="event-meta-text">${dateStr ? '📅 '+dateStr+' · ' : ''}Hosted by ${esc(ev.host)}</div>
+    </div>
+    ${banner}
+    <div class="section-label">What's on the Table</div>
+    ${cards}
+  `;
+  showScreen('guest');
+}
+
+// ── CATEGORY CARD ─────────────────────────────────────
+function catCard(cat, data, showBtn) {
+  const claimed = data.items.length;
+  const target  = data.target;
+  const pct     = target > 0 ? Math.min(100, (claimed/target)*100) : 0;
+  const isFull  = claimed >= target;
+  const fillCls = isFull ? 'full' : pct > 0 ? 'partial' : 'empty';
+  const bdgCls  = isFull ? 'badge-full' : pct > 0 ? 'badge-partial' : 'badge-empty';
+  const bdgTxt  = isFull ? '✓ Full' : `${claimed}/${target}`;
+
+  const dishes = data.items.length ? `<div class="dish-list">` +
+    data.items.map(i=>`
+      <div class="dish-item">
+        <div class="dish-dot"></div>
+        <span class="dish-name">${esc(i.dish)}</span>
+        <span class="dish-by">by ${esc(i.contributor)}</span>
+      </div>`).join('') + `</div>` : '';
+
+  const needMore = !isFull && target > 0
+    ? `<div class="need-more">Still need ${target-claimed} more ${(target-claimed===1 ? cat.singular : cat.label).toLowerCase()}</div>` : '';
+
+  let btn = '';
+  if (showBtn) {
+    btn = isFull
+      ? `<button class="claim-btn full-cat" disabled>✓ All covered</button>`
+      : `<button class="claim-btn" onclick="openModal('${cat.id}','${cat.label}','${cat.singular}')">+ Bring ${cat.singular}</button>`;
+  }
+
+  return `
+    <div class="cat-card">
+      <div class="cat-card-header">
+        <div class="cat-card-title">${cat.emoji} ${cat.label}</div>
+        <span class="badge ${bdgCls}">${bdgTxt}</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill ${fillCls}" style="width:${isFull?100:Math.max(pct,pct>0?4:0)}%"></div>
+      </div>
+      ${dishes}${needMore}${btn}
+    </div>`;
+}
+
+// ── MODAL ─────────────────────────────────────────────
+function openModal(catId, label, singular) {
+  claimingCatId = catId;
+  document.getElementById('modal-title').textContent = `Bring ${singular}`;
+  document.getElementById('m-name').value = '';
+  document.getElementById('m-dish').value = '';
+  document.getElementById('modal').classList.add('open');
+  setTimeout(() => document.getElementById('m-name').focus(), 300);
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+  claimingCatId = null;
+}
+
+function submitClaim() {
+  const name = document.getElementById('m-name').value.trim();
+  const dish = document.getElementById('m-dish').value.trim();
+  if (!name) { toast('Please enter your name'); return; }
+  if (!dish) { toast("What are you bringing?"); return; }
+  if (!claimingCatId || !activeEventId) return;
+
+  const d = db();
+  const ev = d[activeEventId];
+  if (!ev) return;
+
+  const cat = ev.categories[claimingCatId];
+  if (!cat || cat.items.length >= cat.target) { toast('This category is already full!'); closeModal(); return; }
+
+  cat.items.push({ id: genId(), contributor: name, dish, claimedAt: new Date().toISOString() });
+  save(d);
+  closeModal();
+  toast("🎉 You're on the list!");
+  renderGuest(activeEventId);
+}
+
+// ── JOIN ──────────────────────────────────────────────
+function joinFromInput() {
+  const val = document.getElementById('in-join').value.trim();
+  const m = val.match(/([a-z0-9]{4,8})/i);
+  if (m) nav('e/' + m[1].toLowerCase());
+  else toast('Please enter a valid link or event code');
+}
+
+function tryAutoJoin(val) {
+  // Auto-navigate if a full spread URL is pasted
+  const m = val.match(/[#/]e\/([a-z0-9]{4,8})/i);
+  if (m) { setTimeout(() => nav('e/' + m[1].toLowerCase()), 200); }
+}
+
+// ── COPY LINK ─────────────────────────────────────────
+function copyLink(url) {
+  navigator.clipboard.writeText(url).then(() => {
+    const btn = document.getElementById('copybtn');
+    if (btn) { btn.textContent = '✓ Copied'; btn.classList.add('copied'); setTimeout(() => { btn.textContent='Copy'; btn.classList.remove('copied'); }, 2200); }
+    toast('Link copied!');
+  }).catch(() => toast('Copy: ' + url));
+}
+
+// ── TOAST ─────────────────────────────────────────────
+let _tt;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(_tt);
+  _tt = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+// ── HELPERS ───────────────────────────────────────────
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function fmtDate(d) {
+  if (!d) return '';
+  try { return new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric' }); }
+  catch { return d; }
+}
+
+// ── INIT ──────────────────────────────────────────────
+(function init() {
+  const t = new Date();
+  document.getElementById('in-date').value =
+    `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
+  if (!window.location.hash) window.location.hash = 'home';
+  else route();
+})();
+</script>
+</body>
+</html>

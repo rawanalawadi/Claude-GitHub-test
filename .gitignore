@@ -1,0 +1,9 @@
+# Claude session data
+.claude/
+
+# Next.js
+spread-app/.next/
+spread-app/node_modules/
+spread-app/next-env.d.ts
+spread-app/.env*
+spread-app/tsconfig.tsbuildinfo
